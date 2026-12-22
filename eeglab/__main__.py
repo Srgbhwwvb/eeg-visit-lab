@@ -36,6 +36,18 @@ def main():
     t.add_argument("--workbook", type=Path)
     t.add_argument("--output", type=Path, default=Path(".local"))
     t.add_argument("--permutations", type=int, default=1999)
+    research = sub.add_parser(
+        "benchmark", help="Вложенная проверка и дополнительные эксперименты"
+    )
+    research.add_argument("root", type=Path)
+    research.add_argument("--output", type=Path, default=Path(".local"))
+    experiment = sub.add_parser(
+        "experimental", help="Исследовательское сравнение вкладов ЭЭГ, времени и пауз"
+    )
+    experiment.add_argument("paths", type=Path, nargs="+")
+    experiment.add_argument(
+        "--model", type=Path, default=Path(".local/experimental.json")
+    )
     for name in ("serve", "predict", "demo"):
         p = sub.add_parser(name)
         p.add_argument("--model", type=Path, default=Path(".local/model.json"))
@@ -49,6 +61,33 @@ def main():
             if name == "predict":
                 p.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.command == "benchmark":
+        from .followup import run
+
+        result = run(args.root, args.output)
+        print(
+            json.dumps(
+                {
+                    key: result["exploratory"][key]["protocol_shape"]
+                    for key in ("main", "main_pair")
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+        return
+    if args.command == "experimental":
+        from .followup import infer
+
+        print(
+            json.dumps(
+                infer(args.paths, load_model(args.model)),
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
+        )
+        return
     if args.command == "train":
         from .study import run
 
