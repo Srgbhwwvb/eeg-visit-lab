@@ -1,0 +1,15 @@
+*
+!/.gitignore
+!/README.md
+!/requirements.txt
+!/requirements-dev.txt
+!/run.command
+!/eeglab/
+!/eeglab/*.py
+!/eeglab/templates/
+!/eeglab/templates/*.html
+!/eeglab/static/
+!/eeglab/static/*.js
+!/eeglab/static/*.css
+!/tests/
+!/tests/*.py

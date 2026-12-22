@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ЭЭГ · Лаборатория визитов</title>
+<link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
+</head><body>
+<header><div class="wrap top"><b><svg width="32" height="22" viewBox="0 0 32 22" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" fill="none" d="M0 12h6l3-7 5 15 5-18 4 14 3-4h6"/></svg> EEG / Visit Lab</b><span>Локально &nbsp;·&nbsp; {{ 'Модель загружена' if ready else 'Без модели' }}</span></div></header>
+<main class="wrap"><div class="intro"><small>ИССЛЕДОВАНИЕ &nbsp;/&nbsp; ТАБЛИЦЫ ШУЛЬТЕ</small>
+<h1>Что меняется между визитами?</h1>
+<p>Проверьте качество ЭЭГ и посмотрите, к какому визиту модель относит запись. Вывод нельзя использовать для диагностики или оценки эффективности лечения.</p></div>
+<section class="box">
+<div class="tabs" role="group" aria-label="Режим работы">
+<button data-mode="visit" aria-pressed="true">Один визит</button><button data-mode="pair" aria-pressed="false">Сравнить два</button>
+<button data-mode="first" aria-pressed="false">Первая таблица</button><button data-mode="qc" aria-pressed="false">Только качество</button></div>
+<p id="guide"></p>
+<form id="inputs"><div class="files">
+<label id="label-a"><strong id="caption">Записи визита</strong><input type="file" id="a" multiple required></label>
+<label id="label-b" hidden><strong>Визит B</strong><input type="file" id="b" multiple></label></div>
+<div class="actions"><button class="primary" type="submit">Анализировать</button><button id="demo" type="button">Попробовать на примере</button></div></form>
+<p class="fine">Файлы EDF+C, в том числе без расширения. Шесть каналов, 125 Гц. Обработка на этом компьютере.</p>
+{% if not ready %}<p class="notice">Доступна проверка сигнала. Для классификации обучите модель по инструкции в README.</p>{% endif %}
+<div id="status" role="status"></div>
+</section>
+<div id="output" hidden>
+<div id="intro-result"></div>
+<section id="decision" class="box"></section>
+<section class="box"><div class="row"><h2>Качество сигнала</h2><select id="record" aria-label="Запись"></select></div>
+<p id="summary"></p><div id="quality"></div>
+<p class="fine">Оранжевым отмечены исключённые секунды, серым — полностью исключённые каналы. Причины могут совпадать. Флаг указывает на подозрительный участок, причину помехи нужно проверить вручную.</p>
+<div class="row"><h2>Спектрограмма</h2><select id="channel" aria-label="Канал"></select></div>
+<div class="chart"><span>40 Гц</span><span>20</span><span>2</span><canvas id="heat" aria-label="Спектральная плотность по времени"></canvas></div>
+<div class="legend"><span>0 с</span><span>−15 <i></i> +25 дБ относительно 1 мкВ²/Гц</span><span id="seconds"></span></div>
+<p class="fine">Мощность по частотам в каждую секунду. Серый столбец означает пропуск. Для просмотра другой записи выберите её над списком каналов.</p>
+<details><summary>Переходы между состояниями ЭЭГ</summary><div id="chain"></div></details>
+</section>
+<button id="clear" type="button">Очистить результат</button></div>
+<footer>Версия 1.0 &nbsp;·&nbsp; Исследовательский прототип &nbsp;·&nbsp; Данные не отправляются во внешние сервисы</footer>
+</main></body></html>
