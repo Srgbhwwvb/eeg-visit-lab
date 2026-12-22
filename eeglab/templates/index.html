@@ -4,26 +4,28 @@
 <title>ЭЭГ · Лаборатория визитов</title>
 <link rel="stylesheet" href="/static/style.css"><script defer src="/static/app.js"></script>
 </head><body>
-<header><div class="wrap top"><b><svg width="32" height="22" viewBox="0 0 32 22" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" fill="none" d="M0 12h6l3-7 5 15 5-18 4 14 3-4h6"/></svg> EEG / Visit Lab</b><span>Локально &nbsp;·&nbsp; {{ 'Модель загружена' if ready else 'Без модели' }}</span></div></header>
-<main class="wrap"><div class="intro"><small>ИССЛЕДОВАНИЕ &nbsp;/&nbsp; ТАБЛИЦЫ ШУЛЬТЕ</small>
-<h1>Что меняется между визитами?</h1>
-<p>Проверьте качество ЭЭГ и посмотрите, к какому визиту модель относит запись. Вывод нельзя использовать для диагностики или оценки эффективности лечения.</p></div>
+<header><div class="wrap top"><b><svg width="32" height="22" viewBox="0 0 32 22" aria-hidden="true"><path stroke="currentColor" stroke-width="2.4" fill="none" d="M0 12h6l3-7 5 15 5-18 4 14 3-4h6"/></svg> EEG / Visit Lab</b><span>Локально &nbsp;·&nbsp; {{ 'Модель загружена' if (ready or short or reference) else 'Без модели' }}</span></div></header>
+<main class="wrap" data-short="{{ 1 if short else 0 }}"><div class="intro"><small>ИССЛЕДОВАНИЕ &nbsp;/&nbsp; ТАБЛИЦЫ ШУЛЬТЕ</small>
+<h1>Что показывает запись ЭЭГ?</h1>
+<p>Выберите задание или целый визит. Программа проверит сигнал и покажет, на чём основан ответ. «После» означает повторное обследование. Выздоровление по этой метке определить нельзя.</p></div>
 <section class="box">
 <div class="tabs" role="group" aria-label="Режим работы">
-<button data-mode="visit" aria-pressed="true">Один визит</button><button data-mode="pair" aria-pressed="false">Сравнить два</button>
-<button data-mode="first" aria-pressed="false">Первая таблица</button><button data-mode="qc" aria-pressed="false">Только качество</button></div>
+<button data-mode="single" aria-pressed="false">Одна ЭЭГ</button><button data-mode="visit" aria-pressed="true">Один визит</button><button data-mode="pair" aria-pressed="false">Сравнить два</button>
+<button data-mode="first" aria-pressed="false">Первая таблица</button><button data-mode="qc" aria-pressed="false">Только качество</button>{% if reference %}<button data-mode="reference" aria-pressed="false">Клинические группы</button>{% endif %}</div>
 <p id="guide"></p>
+{% if not reference %}<details id="clinical"><summary>Можно ли определить, болен ли человек?</summary><p>Клинический класс не определён. В исходном наборе есть два визита пациентов. Для проверки диагноза нужны независимые клинические заключения и сопоставимая контрольная группа. После обучения по таким меткам через <code>train-reference</code> появится отдельный исследовательский режим.</p></details>{% endif %}
 <form id="inputs"><div class="files">
 <label id="label-a"><strong id="caption">Записи визита</strong><input type="file" id="a" multiple required></label>
 <label id="label-b" hidden><strong>Визит B</strong><input type="file" id="b" multiple></label></div>
 <div class="actions"><button class="primary" type="submit">Анализировать</button><button id="demo" type="button">Попробовать на примере</button></div></form>
 <p class="fine">Файлы EDF+C, в том числе без расширения. Шесть каналов, 125 Гц. Обработка на этом компьютере.</p>
-{% if not ready %}<p class="notice">Доступна проверка сигнала. Для классификации обучите модель по инструкции в README.</p>{% endif %}
+{% if not (ready or short or reference) %}<p class="notice">Доступна проверка сигнала. Для классификации обучите модель по инструкции в README.</p>{% endif %}
 <div id="status" role="status"></div>
 </section>
 <div id="output" hidden>
 <div id="intro-result"></div>
 <section id="decision" class="box"></section>
+<section id="extra" class="box" hidden></section>
 <section class="box"><div class="row"><h2>Качество сигнала</h2><select id="record" aria-label="Запись"></select></div>
 <p id="summary"></p><div id="quality"></div>
 <p class="fine">Оранжевым отмечены исключённые секунды, серым — полностью исключённые каналы. Причины могут совпадать. Флаг указывает на подозрительный участок, причину помехи нужно проверить вручную.</p>
@@ -31,8 +33,9 @@
 <div class="chart"><span>40 Гц</span><span>20</span><span>2</span><canvas id="heat" aria-label="Спектральная плотность по времени"></canvas></div>
 <div class="legend"><span>0 с</span><span>−15 <i></i> +25 дБ относительно 1 мкВ²/Гц</span><span id="seconds"></span></div>
 <p class="fine">Мощность по частотам в каждую секунду. Серый столбец означает пропуск. Для просмотра другой записи выберите её над списком каналов.</p>
+<details id="phase-panel"><summary>Ритм метронома и повторяемость фазы</summary><div id="phase"></div></details>
 <details><summary>Переходы между состояниями ЭЭГ</summary><div id="chain"></div></details>
 </section>
-<button id="clear" type="button">Очистить результат</button></div>
-<footer>Версия 1.0 &nbsp;·&nbsp; Исследовательский прототип &nbsp;·&nbsp; Данные не отправляются во внешние сервисы</footer>
+<div class="actions"><button id="print" type="button">Печать отчёта</button><button id="save" type="button">Скачать сводку</button><button id="clear" type="button">Очистить результат</button></div></div>
+<footer>Версия 2.0 &nbsp;·&nbsp; Исследовательский прототип &nbsp;·&nbsp; Данные не отправляются во внешние сервисы</footer>
 </main></body></html>

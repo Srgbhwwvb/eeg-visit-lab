@@ -9,9 +9,9 @@ from .app import analyze, demo, load_model, webapp
 
 def inputs(path, mode):
     if path.is_file():
-        if mode not in ("first", "qc"):
+        if mode not in ("first", "qc", "single", "reference"):
             raise ValueError("Для визита укажите папку с таблицами 1–5.")
-        if mode == "first" and path.stem.casefold() == "покой":
+        if mode != "qc" and path.stem.casefold() == "покой":
             raise ValueError("Запись покоя доступна только в режиме qc.")
         return [path.read_bytes()]
     if not path.is_dir():
@@ -48,6 +48,17 @@ def main():
     experiment.add_argument(
         "--model", type=Path, default=Path(".local/experimental.json")
     )
+    verification = sub.add_parser(
+        "verify", help="Проверка фазы, коротких ЭЭГ, пар и связи с CAPS"
+    )
+    verification.add_argument("root", type=Path)
+    verification.add_argument("--workbook", type=Path)
+    verification.add_argument("--output", type=Path, default=Path(".local"))
+    reference = sub.add_parser(
+        "train-reference", help="Независимые клинические метки для одной ЭЭГ"
+    )
+    reference.add_argument("csv", type=Path)
+    reference.add_argument("--output", type=Path, default=Path(".local"))
     for name in ("serve", "predict", "demo"):
         p = sub.add_parser(name)
         p.add_argument("--model", type=Path, default=Path(".local/model.json"))
@@ -56,11 +67,37 @@ def main():
             p.add_argument("--open", action="store_true")
         else:
             p.add_argument(
-                "--mode", choices=("visit", "pair", "first", "qc"), default="visit"
+                "--mode",
+                choices=("visit", "pair", "first", "qc", "single", "reference"),
+                default="visit",
             )
             if name == "predict":
                 p.add_argument("paths", nargs="+", type=Path)
     args = parser.parse_args()
+    if args.command == "verify":
+        from .verification import run as verify
+
+        print(
+            json.dumps(
+                verify(args.root, args.output, args.workbook),
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
+        )
+        return
+    if args.command == "train-reference":
+        from .reference import train_reference
+
+        print(
+            json.dumps(
+                train_reference(args.csv, args.output),
+                ensure_ascii=False,
+                indent=2,
+                allow_nan=False,
+            )
+        )
+        return
     if args.command == "benchmark":
         from .followup import run
 
@@ -97,10 +134,14 @@ def main():
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return
     model = load_model(args.model)
+    extras = {
+        name: load_model(args.model.with_name(name + ".json"))
+        for name in ("short", "experimental", "reference", "replay")
+    }
     if args.command == "serve":
         from werkzeug.serving import make_server
 
-        server = make_server("127.0.0.1", args.port, webapp(model))
+        server = make_server("127.0.0.1", args.port, webapp(model, extras))
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"Локальный интерфейс {url}  •  Ctrl+C для остановки", flush=True)
         if args.open:
@@ -112,7 +153,19 @@ def main():
         if args.command == "demo"
         else [inputs(p, args.mode) for p in args.paths]
     )
-    result = analyze(groups, model, args.mode)
+    numbers = None
+    if args.mode in ("visit", "pair") and args.command == "predict":
+        numbers = [
+            [
+                int(p.stem)
+                for p in sorted(folder.iterdir())
+                if p.stem in ("1", "2", "3", "4", "5")
+                and p.suffix.lower() in ("", ".edf")
+                and p.is_file()
+            ]
+            for folder in args.paths
+        ]
+    result = analyze(groups, model, args.mode, extras=extras, numbers=numbers)
     result["demo"] = args.command == "demo"
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 
