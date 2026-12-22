@@ -13,3 +13,8 @@
 !/eeglab/static/*.css
 !/tests/
 !/tests/*.py
+!/prototype/
+!/prototype/index.html
+!/prototype/architecture.svg
+!/prototype/README.md
+!/prototype/openapi.yaml

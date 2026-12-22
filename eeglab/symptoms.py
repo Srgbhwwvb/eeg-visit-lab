@@ -6,6 +6,7 @@ from sklearn.metrics import roc_auc_score
 from threadpoolctl import threadpool_limits
 
 from .benchmark import standardized
+from .longitudinal import evaluate_change
 from .study import SEED, ci, folds
 
 
@@ -91,6 +92,7 @@ def evaluate_caps(blocks, pairs, matched):
     valid = tails != 0
     draws = np.random.default_rng(SEED).integers(0, len(y), (3000, len(y)))
     result = describe(y)
+    result["change"] = evaluate_change(x, y)
     result.update(
         cutoffs=cutoffs,
         low=int((tails < 0).sum()),

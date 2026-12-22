@@ -171,6 +171,7 @@ def run(root, output, workbook=None):
     blocks = dataset(root, pairs)
     add_pauses(blocks, root, pairs)
     data, rows, times, rest, counts = collect(root, pairs)
+    from .longitudinal import stability
     from .replay import build
 
     heldout = []
@@ -181,6 +182,7 @@ def run(root, output, workbook=None):
     )
     report = {
         "counts": counts,
+        "stability": stability(pairs),
         "short": short,
         "phase": phase_summary(data),
         "rest": phase_summary(rest),

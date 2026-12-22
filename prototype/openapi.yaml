@@ -1,0 +1,1411 @@
+openapi: 3.1.0
+info:
+  title: ЭЭГ · История наблюдения
+  version: 1.0.0
+  description: Проект интерфейса локального сервера клиники. В браузерном макете сервер отсутствует. Клинический
+    вывод в режиме research заблокирован. Все примеры вымышлены.
+servers:
+- url: https://eeg.clinic.example/api/v1
+  description: Условный адрес в сети клиники
+security:
+- clinicToken: []
+paths:
+  /patients:
+    post:
+      operationId: createPatient
+      summary: Создать карточку
+      description: Псевдоним поступает из локальной медицинской системы. Передавать ФИО в patientCode нельзя.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+              example:
+                id: p_17
+                patientCode: DEMO-17
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatientInput'
+            example:
+              patientCode: DEMO-17
+  /patients/{patientId}:
+    get:
+      operationId: getPatient
+      summary: Открыть карточку
+      description: Сервер проверяет назначение сотрудника на этого пациента.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Patient'
+              example:
+                id: p_17
+                patientCode: DEMO-17
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /patients/{patientId}/visits:
+    get:
+      operationId: listVisits
+      summary: Получить историю
+      description: Сначала новые визиты. Включает брак с причиной в результате.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - name: limit
+        in: query
+        required: false
+        schema:
+          type: integer
+          default: 20
+          minimum: 1
+          maximum: 100
+      - name: cursor
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/VisitList'
+              example:
+                items:
+                - id: v_64
+                  patientId: p_17
+                  recordedAt: '2026-11-09T09:00:00+03:00'
+                  protocol: schulte-v1
+                  state: draft
+                  revision: 1
+                nextCursor: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+    post:
+      operationId: createVisit
+      summary: Создать черновик визита
+      description: Дата относится к измерению. Ответ содержит ETag.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+              example:
+                id: v_64
+                patientId: p_17
+                recordedAt: '2026-11-09T09:00:00+03:00'
+                protocol: schulte-v1
+                state: draft
+                revision: 1
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+            ETag:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 128
+              example: '"1"'
+              description: Версия черновика
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitInput'
+            example:
+              recordedAt: '2026-11-09T09:00:00+03:00'
+              protocol: schulte-v1
+  /visits/{visitId}:
+    get:
+      operationId: getVisit
+      summary: Получить визит и ETag
+      description: Версия изменяется при редактировании или добавлении записи.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+              example:
+                id: v_64
+                patientId: p_17
+                recordedAt: '2026-11-09T09:00:00+03:00'
+                protocol: schulte-v1
+                state: draft
+                revision: 1
+          headers:
+            ETag:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 128
+              example: '"1"'
+              description: Версия черновика
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+    patch:
+      operationId: editVisit
+      summary: Изменить черновик
+      description: Разрешено только до запуска. Тело содержит изменяемые поля. Клиент передаёт If-Match.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Match'
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Visit'
+              example:
+                id: v_64
+                patientId: p_17
+                recordedAt: '2026-11-09T09:00:00+03:00'
+                protocol: schulte-v1
+                state: draft
+                revision: 2
+          headers:
+            ETag:
+              schema:
+                type: string
+                minLength: 1
+                maxLength: 128
+              example: '"1"'
+              description: Версия черновика
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '412':
+          $ref: '#/components/responses/E412'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitPatch'
+            example:
+              protocol: schulte-v1
+    delete:
+      operationId: deleteDraft
+      summary: Удалить пустой черновик
+      description: Только пустой черновик с совпадающей ревизией. Подписанные визиты и файлы этим методом не удаляются.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Match'
+      responses:
+        '204':
+          description: Черновик удалён
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '412':
+          $ref: '#/components/responses/E412'
+        '503':
+          $ref: '#/components/responses/E503'
+  /visits/{visitId}/recordings:
+    post:
+      operationId: uploadRecording
+      summary: Добавить EDF+C
+      description: Один файл на запрос. task от 1 до 5. Для покоя используется слот 1. Сервер сверяет заголовок,
+        контрольную сумму и уникальность слота.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recording'
+              example:
+                id: r_81
+                visitId: v_64
+                task: 1
+                seconds: 58
+                samplingHz: 125
+                channels: 6
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '413':
+          $ref: '#/components/responses/E413'
+        '415':
+          $ref: '#/components/responses/E415'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              additionalProperties: false
+              required:
+              - task
+              - file
+              properties:
+                task:
+                  type: integer
+                  minimum: 1
+                  maximum: 5
+                file:
+                  type: string
+                  format: binary
+                  description: Один EDF+C до 8 МиБ
+            encoding:
+              file:
+                contentType: application/octet-stream
+  /visits/{visitId}/assessments:
+    post:
+      operationId: addAssessment
+      summary: Добавить оценку специалиста
+      description: Инструмент и версия обязательны. Исправление создаёт новую запись и сохраняет старую. Балл не
+        передаётся классификатору.
+      x-roles:
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Assessment'
+              example:
+                instrument: CAPS-DEMO
+                score: 62
+                assessedAt: '2026-11-09T09:00:00+03:00'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Assessment'
+            example:
+              instrument: CAPS-DEMO
+              score: 62
+              assessedAt: '2026-11-09T09:00:00+03:00'
+  /visits/{visitId}/analyses:
+    post:
+      operationId: startAnalysis
+      summary: Запустить анализ
+      description: Сервер выбирает разрешённую модель, фиксирует входы и создаёт задание. null выбирает последний
+        совместимый визит, если он есть.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: visitId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '202':
+          description: Поставлено в очередь
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example:
+                id: j_72
+                visitId: v_64
+                status: queued
+                resultId: null
+                errorCode: null
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+            Retry-After:
+              schema:
+                type: integer
+                minimum: 1
+              example: 2
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnalysisInput'
+            example:
+              baselineVisitId: v_52
+  /jobs/{jobId}:
+    get:
+      operationId: getJob
+      summary: Проверить состояние задания
+      description: При succeeded перейти к resultId. При failed поле errorCode задаёт причину. Повторная загрузка
+        EDF не требуется.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: jobId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Job'
+              example:
+                id: j_72
+                visitId: v_64
+                status: succeeded
+                resultId: a_91
+                errorCode: null
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /analyses/{analysisId}:
+    get:
+      operationId: getAnalysis
+      summary: Открыть результат
+      description: Клинический результат доступен врачу. Оператор получает только состояние задания и контроль качества
+        через отдельную операцию.
+      x-roles:
+      - clinician
+      parameters:
+      - in: path
+        name: analysisId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Analysis'
+              example:
+                id: a_91
+                visitId: v_64
+                modelVersion: research-spectrum-v1
+                protocol: schulte-v1
+                quality:
+                  cleanPercent: 93
+                  usableChannels: 6
+                  flags:
+                  - Fp1_artifact
+                outputMode: research
+                index: null
+                classification: unavailable
+                reason: NO_CLINICAL_VALIDATION
+                change:
+                  baselineVisitId: v_52
+                  direction: unavailable
+                  delta: null
+                  reason: NO_CHANGE_VALIDATION
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /analyses/{analysisId}/quality:
+    get:
+      operationId: getQuality
+      summary: Получить контроль качества
+      description: Число пригодных каналов, доля чистых окон и флаги без прогноза.
+      x-roles:
+      - operator
+      - clinician
+      parameters:
+      - in: path
+        name: analysisId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Quality'
+              example:
+                cleanPercent: 93
+                usableChannels: 6
+                flags:
+                - Fp1_artifact
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /patients/{patientId}/trend:
+    get:
+      operationId: getTrend
+      summary: Построить ряд измерений
+      description: По времени измерения. Пропуски сохраняются. Несовместимые точки получают included=false и причину.
+      x-roles:
+      - clinician
+      parameters:
+      - in: path
+        name: patientId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - name: protocol
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+      - name: modelVersion
+        in: query
+        required: false
+        schema:
+          type: string
+          minLength: 1
+          maxLength: 128
+      responses:
+        '200':
+          description: Готово
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Trend'
+              example:
+                patientId: p_17
+                protocol: schulte-v1
+                points:
+                - visitId: v_64
+                  recordedAt: '2026-11-09T09:00:00+03:00'
+                  analysisId: a_91
+                  modelVersion: research-spectrum-v1
+                  index: null
+                  cleanPercent: 93
+                  assessment:
+                    instrument: CAPS-DEMO
+                    score: 62
+                    assessedAt: '2026-11-09T09:00:00+03:00'
+                  included: false
+                  reason: NO_CLINICAL_VALIDATION
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '503':
+          $ref: '#/components/responses/E503'
+  /analyses/{analysisId}/reviews:
+    post:
+      operationId: reviewAnalysis
+      summary: Сохранить мнение врача
+      description: Создаётся отдельная запись с автором и временем. Значение модели неизменно.
+      x-roles:
+      - clinician
+      parameters:
+      - in: path
+        name: analysisId
+        required: true
+        schema:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+      - $ref: '#/components/parameters/Key'
+      responses:
+        '201':
+          description: Создано
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Review'
+              example:
+                decision: insufficient_evidence
+                comment: Требуется клиническая оценка
+                id: rev_01
+                analysisId: a_91
+                createdAt: '2026-11-09T09:00:00+03:00'
+          headers:
+            Location:
+              schema:
+                type: string
+                format: uri-reference
+              description: Путь к ресурсу или заданию
+        '400':
+          $ref: '#/components/responses/E400'
+        '401':
+          $ref: '#/components/responses/E401'
+        '403':
+          $ref: '#/components/responses/E403'
+        '404':
+          $ref: '#/components/responses/E404'
+        '409':
+          $ref: '#/components/responses/E409'
+        '422':
+          $ref: '#/components/responses/E422'
+        '503':
+          $ref: '#/components/responses/E503'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+            example:
+              decision: insufficient_evidence
+              comment: Требуется клиническая оценка
+components:
+  securitySchemes:
+    clinicToken:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Короткоживущий токен от сервера идентификации клиники
+  parameters:
+    Key:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 8
+        maxLength: 120
+      description: Ключ запроса в пределах пользователя и операции. Повтор с другим телом возвращает 409.
+    Match:
+      name: If-Match
+      in: header
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+      example: '"1"'
+      description: Текущий ETag черновика.
+  schemas:
+    PatientInput:
+      type: object
+      additionalProperties: false
+      required:
+      - patientCode
+      properties:
+        patientCode:
+          type: string
+          pattern: ^[A-Z0-9-]{3,32}$
+    Patient:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - patientCode
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        patientCode:
+          type: string
+          pattern: ^[A-Z0-9-]{3,32}$
+    VisitInput:
+      type: object
+      additionalProperties: false
+      required:
+      - recordedAt
+      - protocol
+      properties:
+        recordedAt:
+          type: string
+          format: date-time
+        protocol:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+    VisitPatch:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        recordedAt:
+          type: string
+          format: date-time
+        protocol:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+    Visit:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - patientId
+      - recordedAt
+      - protocol
+      - state
+      - revision
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        patientId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        recordedAt:
+          type: string
+          format: date-time
+        protocol:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+        state:
+          type: string
+          enum:
+          - draft
+          - processing
+          - ready
+          - repeat_required
+          - failed
+          - reviewed
+        revision:
+          type: integer
+          minimum: 1
+    VisitList:
+      type: object
+      additionalProperties: false
+      required:
+      - items
+      - nextCursor
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/Visit'
+        nextCursor:
+          type:
+          - string
+          - 'null'
+    Recording:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - visitId
+      - task
+      - seconds
+      - samplingHz
+      - channels
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        visitId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        task:
+          type: integer
+          minimum: 1
+          maximum: 5
+        seconds:
+          type: integer
+          minimum: 1
+        samplingHz:
+          type: integer
+          const: 125
+        channels:
+          type: integer
+          const: 6
+    AnalysisInput:
+      type: object
+      additionalProperties: false
+      required:
+      - baselineVisitId
+      properties:
+        baselineVisitId:
+          oneOf:
+          - type: string
+            pattern: ^[a-z][a-z0-9_-]{1,63}$
+          - type: 'null'
+    Job:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - visitId
+      - status
+      - resultId
+      - errorCode
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        visitId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        status:
+          type: string
+          enum:
+          - queued
+          - running
+          - succeeded
+          - failed
+        resultId:
+          oneOf:
+          - type: string
+            pattern: ^[a-z][a-z0-9_-]{1,63}$
+          - type: 'null'
+        errorCode:
+          type:
+          - string
+          - 'null'
+    Quality:
+      type: object
+      additionalProperties: false
+      required:
+      - cleanPercent
+      - usableChannels
+      - flags
+      properties:
+        cleanPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        usableChannels:
+          type: integer
+          minimum: 0
+          maximum: 6
+        flags:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 128
+    Change:
+      type: object
+      additionalProperties: false
+      required:
+      - baselineVisitId
+      - direction
+      - delta
+      - reason
+      properties:
+        baselineVisitId:
+          oneOf:
+          - type: string
+            pattern: ^[a-z][a-z0-9_-]{1,63}$
+          - type: 'null'
+        direction:
+          type: string
+          enum:
+          - possible_improvement
+          - possible_worsening
+          - uncertain
+          - discordant
+          - no_baseline
+          - unavailable
+        delta:
+          type:
+          - number
+          - 'null'
+          minimum: -100
+          maximum: 100
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 128
+    Assessment:
+      type: object
+      additionalProperties: false
+      required:
+      - instrument
+      - score
+      - assessedAt
+      properties:
+        instrument:
+          type: string
+          minLength: 1
+          maxLength: 128
+        score:
+          type: number
+          minimum: 0
+        assessedAt:
+          type: string
+          format: date-time
+    Analysis:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - visitId
+      - modelVersion
+      - protocol
+      - quality
+      - outputMode
+      - index
+      - classification
+      - reason
+      - change
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        visitId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        modelVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        protocol:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+        quality:
+          $ref: '#/components/schemas/Quality'
+        outputMode:
+          type: string
+          enum:
+          - research
+          - validated
+          - demo
+        index:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        classification:
+          type: string
+          enum:
+          - case_like
+          - control_like
+          - indeterminate
+          - unavailable
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 128
+        change:
+          $ref: '#/components/schemas/Change'
+      allOf:
+      - if:
+          properties:
+            outputMode:
+              const: research
+        then:
+          properties:
+            index:
+              type: 'null'
+            classification:
+              const: unavailable
+            change:
+              properties:
+                direction:
+                  const: unavailable
+                delta:
+                  type: 'null'
+    Point:
+      type: object
+      additionalProperties: false
+      required:
+      - visitId
+      - recordedAt
+      - analysisId
+      - modelVersion
+      - index
+      - cleanPercent
+      - assessment
+      - included
+      - reason
+      properties:
+        visitId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        recordedAt:
+          type: string
+          format: date-time
+        analysisId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        modelVersion:
+          type: string
+          minLength: 1
+          maxLength: 128
+        index:
+          type:
+          - number
+          - 'null'
+          minimum: 0
+          maximum: 100
+        cleanPercent:
+          type: number
+          minimum: 0
+          maximum: 100
+        assessment:
+          oneOf:
+          - $ref: '#/components/schemas/Assessment'
+          - type: 'null'
+        included:
+          type: boolean
+        reason:
+          type: string
+          minLength: 1
+          maxLength: 128
+    Trend:
+      type: object
+      additionalProperties: false
+      required:
+      - patientId
+      - protocol
+      - points
+      properties:
+        patientId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        protocol:
+          type: string
+          enum:
+          - schulte-v1
+          - rest-v1
+        points:
+          type: array
+          items:
+            $ref: '#/components/schemas/Point'
+    ReviewInput:
+      type: object
+      additionalProperties: false
+      required:
+      - decision
+      - comment
+      properties:
+        decision:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+          - repeat_requested
+          - insufficient_evidence
+        comment:
+          type: string
+          maxLength: 1200
+    Review:
+      type: object
+      additionalProperties: false
+      required:
+      - id
+      - analysisId
+      - createdAt
+      - decision
+      - comment
+      properties:
+        id:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        analysisId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+        createdAt:
+          type: string
+          format: date-time
+        decision:
+          type: string
+          enum:
+          - confirmed
+          - rejected
+          - repeat_requested
+          - insufficient_evidence
+        comment:
+          type: string
+          maxLength: 1200
+    Problem:
+      type: object
+      additionalProperties: false
+      required:
+      - type
+      - title
+      - status
+      - code
+      - traceId
+      properties:
+        type:
+          type: string
+          format: uri-reference
+        title:
+          type: string
+          minLength: 1
+          maxLength: 128
+        status:
+          type: integer
+          minimum: 400
+          maximum: 599
+        code:
+          type: string
+          minLength: 1
+          maxLength: 128
+        traceId:
+          type: string
+          pattern: ^[a-z][a-z0-9_-]{1,63}$
+  responses:
+    E400:
+      description: Некорректный запрос
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 400
+            title: Некорректный запрос
+            code: HTTP_400
+            traceId: t_001
+    E401:
+      description: Требуется авторизация
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 401
+            title: Требуется авторизация
+            code: HTTP_401
+            traceId: t_001
+    E403:
+      description: Недостаточно прав
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 403
+            title: Недостаточно прав
+            code: HTTP_403
+            traceId: t_001
+    E404:
+      description: Объект не найден или недоступен
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 404
+            title: Объект не найден или недоступен
+            code: HTTP_404
+            traceId: t_001
+    E409:
+      description: Дубликат или конфликт состояния
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 409
+            title: Дубликат или конфликт состояния
+            code: HTTP_409
+            traceId: t_001
+    E412:
+      description: Версия черновика устарела
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 412
+            title: Версия черновика устарела
+            code: HTTP_412
+            traceId: t_001
+    E413:
+      description: Файл больше 8 МиБ
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 413
+            title: Файл больше 8 МиБ
+            code: HTTP_413
+            traceId: t_001
+    E415:
+      description: Неподдерживаемый тип файла
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 415
+            title: Неподдерживаемый тип файла
+            code: HTTP_415
+            traceId: t_001
+    E422:
+      description: Несовместимый визит или формат записи
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 422
+            title: Несовместимый визит или формат записи
+            code: HTTP_422
+            traceId: t_001
+    E503:
+      description: Сервис временно недоступен
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+          example:
+            type: about:blank
+            status: 503
+            title: Сервис временно недоступен
+            code: HTTP_503
+            traceId: t_001
