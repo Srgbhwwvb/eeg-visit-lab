@@ -1,76 +1,76 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="823" viewBox="0 0 1120 823" role="img" aria-labelledby="title desc"><title id="title">ЭЭГ. Локальная архитектура системы</title><desc id="desc">Рабочее место обращается по HTTPS к API. Сервер хранит EDF в локальном архиве, а задания и историю в PostgreSQL. Отдельный обработчик запускает модель на процессоре клиники.</desc>
-<rect x="1" y="1" width="1118" height="821" rx="20" fill="#f3f7f9" stroke="#cfdee4" stroke-width="2"/>
-<text x="28" y="38" text-anchor="start" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#006f63">ВНУТРЕННЯЯ СЕТЬ КЛИНИКИ</text>
-<text x="1090" y="38" text-anchor="end" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#426074">Внешний доступ к ЭЭГ закрыт</text>
-<rect x="26" y="67" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="171.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Рабочее место</text>
-<text x="171.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Прибор и браузер</text>
-<text x="171.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Оператор или врач</text>
-<rect x="401" y="67" width="318" height="124" rx="14" fill="#143448" stroke="#143448" stroke-width="2"/>
-<text x="560.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff">Сервер API</text>
-<text x="560.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#d2e8ef">HTTPS · /api/v1</text>
-<text x="560.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#d2e8ef">Права и проверка EDF</text>
-<rect x="804" y="67" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="949.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Служба входа</text>
-<text x="949.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Локальная учётная запись</text>
-<text x="949.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Роль и область доступа</text>
-<path d="M319,144 L398,144" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="398.00,144.00 386.00,139.00 386.00,149.00" fill="#426074"/>
-<polygon points="319.00,144.00 331.00,149.00 331.00,139.00" fill="#426074"/>
-<text x="358" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#143448">HTTPS</text>
-<path d="M722,144 L801,144" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="801.00,144.00 789.00,139.00 789.00,149.00" fill="#426074"/>
-<polygon points="722.00,144.00 734.00,149.00 734.00,139.00" fill="#426074"/>
-<text x="762" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#143448">Токен</text>
-<rect x="26" y="318" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="171.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Архив EDF+C</text>
-<text x="171.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Исходные файлы</text>
-<text x="171.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">и контрольные суммы</text>
-<rect x="401" y="318" width="318" height="124" rx="14" fill="#e3f5ef" stroke="#72b9a7" stroke-width="2"/>
-<text x="560.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#006f63">PostgreSQL</text>
-<text x="560.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Визиты, очередь jobs,</text>
-<text x="560.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">результаты и аудит</text>
-<rect x="804" y="318" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="949.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Резервная копия</text>
-<text x="949.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Отдельный узел</text>
-<text x="949.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">База и архив сигналов</text>
-<path d="M470,193 L201,315" fill="none" stroke="#006f63" stroke-width="2.6"/>
-<polygon points="201.00,315.00 213.99,314.60 209.86,305.49" fill="#006f63"/>
-<text x="277" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#006f63">Запись EDF</text>
-<path d="M562,194 L562,315" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="562.00,315.00 567.00,303.00 557.00,303.00" fill="#426074"/>
-<polygon points="562.00,194.00 557.00,206.00 567.00,206.00" fill="#426074"/>
-<text x="585" y="250" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#426074">Задания и история</text>
-<path d="M722,380 L801,380" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="801.00,380.00 789.00,375.00 789.00,385.00" fill="#426074"/>
-<text x="761" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#143448">Копия</text>
-<rect x="26" y="578" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="171.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Реестр моделей</text>
-<text x="171.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Версия и параметры</text>
-<text x="171.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Разрешение на запуск</text>
-<rect x="401" y="578" width="318" height="124" rx="14" fill="#143448" stroke="#143448" stroke-width="2"/>
-<text x="560.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#ffffff">Обработчик · CPU</text>
-<text x="560.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#d2e8ef">Качество, признаки,</text>
-<text x="560.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#d2e8ef">модель и сравнение</text>
-<rect x="804" y="578" width="290" height="124" rx="14" fill="#ffffff" stroke="#bfd2da" stroke-width="2"/>
-<text x="949.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#143448">Мониторинг</text>
-<text x="949.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Время, ошибки, очередь</text>
-<text x="949.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#426074">Без записей и ФИО</text>
-<path d="M200,444 L478,575" fill="none" stroke="#006f63" stroke-width="2.6"/>
-<polygon points="478.00,575.00 469.28,565.36 465.01,574.41" fill="#006f63"/>
-<text x="289" y="539" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#006f63">Чтение EDF</text>
-<path d="M562,445 L562,575" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="562.00,575.00 567.00,563.00 557.00,563.00" fill="#426074"/>
-<polygon points="562.00,445.00 557.00,457.00 567.00,457.00" fill="#426074"/>
-<text x="584" y="503" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#426074">Получить задание</text>
-<text x="584" y="530" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#426074">Записать результат</text>
-<path d="M319,640 L398,640" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="398.00,640.00 386.00,635.00 386.00,645.00" fill="#426074"/>
-<text x="358" y="618" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#143448">Файл</text>
-<path d="M722,640 L801,640" fill="none" stroke="#426074" stroke-width="2.6"/>
-<polygon points="801.00,640.00 789.00,635.00 789.00,645.00" fill="#426074"/>
-<text x="761" y="618" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#143448">Метрики</text>
-<rect x="25" y="733" width="1070" height="64" rx="10" fill="#e3edf2" stroke="none" stroke-width="2"/>
-<text x="560" y="759" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#143448">В браузере нет ключей хранилища. Очередь содержит ссылки на объекты.</text>
-<text x="560" y="783" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#426074">Резервирование охватывает PostgreSQL и файлы EDF. Для восстановления сверяют их версии.</text>
+<rect x="1" y="1" width="1118" height="821" rx="0" fill="#ffffff" stroke="#ffffff" stroke-width="2"/>
+<text x="28" y="38" text-anchor="start" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#29455e">Внутренняя сеть клиники</text>
+<text x="1090" y="38" text-anchor="end" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#38424c">Внешний доступ к ЭЭГ закрыт</text>
+<rect x="26" y="67" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="171.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Рабочее место</text>
+<text x="171.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Прибор и браузер</text>
+<text x="171.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Оператор или врач</text>
+<rect x="401" y="67" width="318" height="124" rx="0" fill="#f1f3f5" stroke="#18212a" stroke-width="2"/>
+<text x="560.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Сервер API</text>
+<text x="560.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">HTTPS /api/v1</text>
+<text x="560.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Доступ и проверка EDF</text>
+<rect x="804" y="67" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="949.0" y="103" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Аутентификация</text>
+<text x="949.0" y="137" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Локальная учётная запись</text>
+<text x="949.0" y="163" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Роль и область доступа</text>
+<path d="M319,144 L398,144" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="398.00,144.00 386.00,139.00 386.00,149.00" fill="#38424c"/>
+<polygon points="319.00,144.00 331.00,149.00 331.00,139.00" fill="#38424c"/>
+<text x="358" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#18212a">HTTPS</text>
+<path d="M722,144 L801,144" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="801.00,144.00 789.00,139.00 789.00,149.00" fill="#38424c"/>
+<polygon points="722.00,144.00 734.00,149.00 734.00,139.00" fill="#38424c"/>
+<text x="762" y="122" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#18212a">Токен</text>
+<rect x="26" y="318" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="171.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Архив EDF+C</text>
+<text x="171.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Исходные файлы</text>
+<text x="171.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">и контрольные суммы</text>
+<rect x="401" y="318" width="318" height="124" rx="0" fill="#f1f3f5" stroke="#18212a" stroke-width="2"/>
+<text x="560.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">PostgreSQL</text>
+<text x="560.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Визиты, очередь заданий,</text>
+<text x="560.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">результаты и аудит</text>
+<rect x="804" y="318" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="949.0" y="354" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Резервная копия</text>
+<text x="949.0" y="388" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Отдельный узел</text>
+<text x="949.0" y="414" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">База данных и файлы</text>
+<path d="M470,193 L201,315" fill="none" stroke="#29455e" stroke-width="2.6"/>
+<polygon points="201.00,315.00 213.99,314.60 209.86,305.49" fill="#29455e"/>
+<text x="277" y="238" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#29455e">Запись EDF</text>
+<path d="M562,194 L562,315" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="562.00,315.00 567.00,303.00 557.00,303.00" fill="#38424c"/>
+<polygon points="562.00,194.00 557.00,206.00 567.00,206.00" fill="#38424c"/>
+<text x="585" y="250" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#38424c">Задания и визиты</text>
+<path d="M722,380 L801,380" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="801.00,380.00 789.00,375.00 789.00,385.00" fill="#38424c"/>
+<text x="761" y="360" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#18212a">Копия</text>
+<rect x="26" y="578" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="171.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Реестр моделей</text>
+<text x="171.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Версия и параметры</text>
+<text x="171.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Разрешение на запуск</text>
+<rect x="401" y="578" width="318" height="124" rx="0" fill="#f1f3f5" stroke="#18212a" stroke-width="2"/>
+<text x="560.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Обработчик на CPU</text>
+<text x="560.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Качество, признаки,</text>
+<text x="560.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">модель и сравнение</text>
+<rect x="804" y="578" width="290" height="124" rx="0" fill="#ffffff" stroke="#65727c" stroke-width="2"/>
+<text x="949.0" y="614" text-anchor="middle" font-family="Arial, sans-serif" font-size="23" font-weight="700" fill="#18212a">Мониторинг</text>
+<text x="949.0" y="648" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Время анализа и ошибки</text>
+<text x="949.0" y="674" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="400" fill="#38424c">Без записей и ФИО</text>
+<path d="M200,444 L478,575" fill="none" stroke="#29455e" stroke-width="2.6"/>
+<polygon points="478.00,575.00 469.28,565.36 465.01,574.41" fill="#29455e"/>
+<text x="289" y="539" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#29455e">Чтение EDF</text>
+<path d="M562,445 L562,575" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="562.00,575.00 567.00,563.00 557.00,563.00" fill="#38424c"/>
+<polygon points="562.00,445.00 557.00,457.00 567.00,457.00" fill="#38424c"/>
+<text x="584" y="503" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#38424c">Получить задание</text>
+<text x="584" y="530" text-anchor="start" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#38424c">Записать результат</text>
+<path d="M319,640 L398,640" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="398.00,640.00 386.00,635.00 386.00,645.00" fill="#38424c"/>
+<text x="358" y="618" text-anchor="middle" font-family="Arial, sans-serif" font-size="17" font-weight="700" fill="#18212a">Файл</text>
+<path d="M722,640 L801,640" fill="none" stroke="#38424c" stroke-width="2.6"/>
+<polygon points="801.00,640.00 789.00,635.00 789.00,645.00" fill="#38424c"/>
+<text x="761" y="618" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="700" fill="#18212a">Метрики</text>
+<rect x="25" y="733" width="1070" height="64" rx="0" fill="#ffffff" stroke="none" stroke-width="2"/>
+<text x="560" y="759" text-anchor="middle" font-family="Arial, sans-serif" font-size="19" font-weight="700" fill="#18212a">Сигналы хранятся в архиве. В базе данных сохраняются ссылки на файлы.</text>
+<text x="560" y="783" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="400" fill="#38424c">Резервная копия включает базу PostgreSQL и связанные с ней файлы EDF.</text>
 </svg>

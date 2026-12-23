@@ -18,3 +18,6 @@
 !/prototype/architecture.svg
 !/prototype/README.md
 !/prototype/openapi.yaml
+!/docs/
+!/docs/report.pdf
+!/.gitattributes
